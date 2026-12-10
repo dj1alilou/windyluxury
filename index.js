@@ -37,6 +37,15 @@ function getFullImageUrl(imagePath) {
   return CONFIG.BACKEND_URL + imagePath;
 }
 
+// Global error handlers to catch silent failures
+window.addEventListener("error", (e) => {
+  console.error("Global JS error:", e.error?.message || e.message, e.filename, e.lineno);
+});
+
+window.addEventListener("unhandledrejection", (e) => {
+  console.error("Unhandled promise rejection:", e.reason?.message || e.reason);
+});
+
 let shoppingCart = [];
 let selectedDeliveryOption = "home";
 let deliveryWilayas = [];
@@ -83,17 +92,24 @@ async function initIndexedDB() {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open("windyluxuryDB", 2);
 
+    const timeout = setTimeout(() => {
+      reject(new Error("IndexedDB timeout"));
+    }, 5000);
+
     request.onerror = (event) => {
+      clearTimeout(timeout);
       console.error("IndexedDB error:", event.target.error);
       reject(event.target.error);
     };
 
     request.onblocked = () => {
+      clearTimeout(timeout);
       console.warn("IndexedDB blocked, retrying...");
       reject(new Error("IndexedDB blocked"));
     };
 
     request.onsuccess = (event) => {
+      clearTimeout(timeout);
       db = event.target.result;
       console.log("IndexedDB initialized successfully");
       resolve(db);
@@ -198,21 +214,25 @@ async function getFromIndexedDB(storeName, key) {
 document.addEventListener("DOMContentLoaded", async function () {
   console.log("Page loaded, initializing...");
 
-  // Initialize IndexedDB (non-blocking)
-  initIndexedDB().catch((error) => {
-    console.error("Failed to initialize IndexedDB:", error);
-  });
+  try {
+    // Initialize IndexedDB (non-blocking)
+    initIndexedDB().catch((error) => {
+      console.error("Failed to initialize IndexedDB:", error);
+    });
 
-  setupEventListeners();
-  setupScrollToTop();
-  loadCartFromStorage();
+    setupEventListeners();
+    setupScrollToTop();
+    loadCartFromStorage();
 
-  // Charger produits via API (non-blocking)
-  loadProductsFromApi();
+    // Charger produits via API (non-blocking)
+    loadProductsFromApi();
 
-  // Load delivery wilayas (non-blocking)
-  loadDeliveryWilayas();
-  updateCartDisplay();
+    // Load delivery wilayas (non-blocking)
+    loadDeliveryWilayas();
+    updateCartDisplay();
+  } catch (error) {
+    console.error("Initialization error:", error);
+  }
 });
 
 // Helper function to transform Cloudinary URLs with optimizations
