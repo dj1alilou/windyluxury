@@ -1523,32 +1523,6 @@
     </style>
   </head>
   <body class="bg-gray-50">
-    <!-- Loading Screen -->
-    <div id="loadingScreen" class="loading-screen">
-      <img
-        src="images/luxurylogo-removebg-preview.png"
-        alt="Logo"
-        class="loading-logo"
-      />
-      <h1 class="loading-welcome">Bienvenue chez Windy Luxury</h1>
-      <p class="loading-subtitle">
-        Nous préparons quelque chose de spécial pour vous…
-      </p>
-      <p class="loading-tip">Cliquez sur le bouton ci-dessous pour entrer</p>
-      <div class="dots-loading">
-        <span></span>
-        <span></span>
-        <span></span>
-      </div>
-      <button
-        id="enterButton"
-        class="enter-button"
-        onclick="hideLoadingScreen()"
-      >
-        Découvrir la Collection <i class="fas fa-arrow-right"></i>
-      </button>
-    </div>
-
     <!-- Navigation with Cart Button -->
     <nav class="bg-white fixed top-0 left-0 right-0 z-50 shadow-sm">
       <div class="container mx-auto px-4 py-3">
@@ -2420,31 +2394,21 @@
       // Note: Use window.API_BASE from the head section above
     </script>
 
-    <!-- Loading Screen Script -->
-    <script>
-      // Loading Screen - Simplified (no progress bar)
-      document.addEventListener("DOMContentLoaded", function () {
-        const loadingScreen = document.getElementById("loadingScreen");
-        const enterButton = document.getElementById("enterButton");
-
-        // Show enter button immediately with animation
-        if (enterButton) {
-          enterButton.classList.add("visible");
-        }
-
-        // Prevent body scrolling while loading
-        document.body.style.overflow = "hidden";
-      });
-
-      // Function to hide loading screen when button is clicked
-      function hideLoadingScreen() {
-        const loadingScreen = document.getElementById("loadingScreen");
-        loadingScreen.classList.add("hidden");
-        document.body.style.overflow = "auto";
-      }
-    </script>
-
     <!-- JavaScript -->
     <script src="index.js"></script>
+    <!-- Auto-enter: unblock page on load -->
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const enterButton = document.getElementById("enterButton");
+        if (enterButton) {
+          enterButton.click();
+        }
+        document.body.style.overflow = "auto";
+        const loadingScreen = document.getElementById("loadingScreen");
+        if (loadingScreen) {
+          loadingScreen.classList.add("hidden");
+        }
+      });
+    </script>
   </body>
 </html>
