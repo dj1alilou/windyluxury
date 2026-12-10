@@ -37,36 +37,6 @@ function getFullImageUrl(imagePath) {
   return CONFIG.BACKEND_URL + imagePath;
 }
 
-// Global error handlers to catch silent failures
-window.addEventListener("error", (e) => {
-  console.error("Global JS error:", e.error?.message || e.message, e.filename, e.lineno);
-});
-
-window.addEventListener("unhandledrejection", (e) => {
-  console.error("Unhandled promise rejection:", e.reason?.message || e.reason);
-});
-
-let introHidden = false;
-let introStartTime = Date.now();
-
-function hideIntroOverlay() {
-  if (introHidden) return;
-  // Minimum 2s display so animation is visible
-  const elapsed = Date.now() - introStartTime;
-  if (elapsed < 2000) {
-    setTimeout(hideIntroOverlay, 2000 - elapsed);
-    return;
-  }
-  introHidden = true;
-  const overlay = document.getElementById("introOverlay");
-  if (overlay) {
-    overlay.style.opacity = "0";
-    setTimeout(() => {
-      overlay.style.display = "none";
-    }, 700);
-  }
-}
-
 let shoppingCart = [];
 let selectedDeliveryOption = "home";
 let deliveryWilayas = [];
@@ -113,24 +83,12 @@ async function initIndexedDB() {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open("windyluxuryDB", 2);
 
-    const timeout = setTimeout(() => {
-      reject(new Error("IndexedDB timeout"));
-    }, 5000);
-
     request.onerror = (event) => {
-      clearTimeout(timeout);
       console.error("IndexedDB error:", event.target.error);
       reject(event.target.error);
     };
 
-    request.onblocked = () => {
-      clearTimeout(timeout);
-      console.warn("IndexedDB blocked, retrying...");
-      reject(new Error("IndexedDB blocked"));
-    };
-
     request.onsuccess = (event) => {
-      clearTimeout(timeout);
       db = event.target.result;
       console.log("IndexedDB initialized successfully");
       resolve(db);
@@ -235,28 +193,23 @@ async function getFromIndexedDB(storeName, key) {
 document.addEventListener("DOMContentLoaded", async function () {
   console.log("Page loaded, initializing...");
 
+  // Initialize IndexedDB
   try {
-    // Initialize IndexedDB (non-blocking)
-    initIndexedDB().catch((error) => {
-      console.error("Failed to initialize IndexedDB:", error);
-    });
-
-    setupEventListeners();
-    setupScrollToTop();
-    loadCartFromStorage();
-
-    // Charger produits via API (non-blocking)
-    loadProductsFromApi();
-
-    // Load delivery wilayas (non-blocking)
-    loadDeliveryWilayas();
-    updateCartDisplay();
+    await initIndexedDB();
   } catch (error) {
-    console.error("Initialization error:", error);
+    console.error("Failed to initialize IndexedDB:", error);
   }
 
-  // Max timeout: always hide intro within 8s
-  setTimeout(() => hideIntroOverlay(), 8000);
+  setupEventListeners();
+  setupScrollToTop();
+  loadCartFromStorage();
+
+  // Charger produits via API
+  loadProductsFromApi();
+
+  // Load delivery wilayas
+  loadDeliveryWilayas();
+  updateCartDisplay();
 });
 
 // Helper function to transform Cloudinary URLs with optimizations
@@ -384,7 +337,6 @@ async function loadProductsFromApi() {
     }
   } finally {
     showLoading(false);
-    hideIntroOverlay();
   }
 }
 

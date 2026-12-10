@@ -45,78 +45,6 @@
         font-weight: 400;
       }
 
-      /* Intro overlay animations */
-      .font-cormorant {
-        font-family: "Cormorant Garamond", serif;
-      }
-
-      .font-montserrat {
-        font-family: "Montserrat", sans-serif;
-      }
-
-      .animate-fade-in {
-        animation: fadeIn 1s ease-out forwards;
-      }
-
-      .animate-fade-in-delay {
-        animation: fadeIn 1s ease-out 0.5s forwards;
-        opacity: 0;
-      }
-
-      .animate-text-reveal {
-        animation: textReveal 1.2s ease-out forwards;
-      }
-
-      .animate-float {
-        animation: float 3s ease-in-out infinite;
-      }
-
-      .animate-dots {
-        animation: dotsPulse 2s ease-in-out infinite;
-      }
-
-      @keyframes fadeIn {
-        from {
-          opacity: 0;
-          transform: translateY(20px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      @keyframes textReveal {
-        from {
-          opacity: 0;
-          transform: scale(0.8) translateY(10px);
-        }
-        to {
-          opacity: 1;
-          transform: scale(1) translateY(0);
-        }
-      }
-
-      @keyframes float {
-        0%,
-        100% {
-          transform: translateY(0);
-        }
-        50% {
-          transform: translateY(-15px);
-        }
-      }
-
-      @keyframes dotsPulse {
-        0%,
-        100% {
-          opacity: 0.4;
-        }
-        50% {
-          opacity: 1;
-        }
-      }
-
       .professional-font {
         font-family: "Montserrat", sans-serif;
         font-weight: 400;
@@ -744,7 +672,7 @@
         margin: 0;
       }
       .quantity-input[type=number] {
-        appearance: textfield;
+        -moz-appearance: textfield;
       }
 
       .modal-quantity-input::-webkit-outer-spin-button,
@@ -753,7 +681,7 @@
         margin: 0;
       }
       .modal-quantity-input[type=number] {
-        appearance: textfield;
+        -moz-appearance: textfield;
       }
 
       .quantity-btn {
@@ -1595,26 +1523,30 @@
     </style>
   </head>
   <body class="bg-gray-50">
-    <!-- Professional Loading Intro -->
-    <div id="introOverlay" class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-gradient-to-br from-pink-50 via-white to-purple-50 transition-opacity duration-700">
-      <div class="text-center animate-fade-in">
-        <img
-          src="images/luxurylogo-removebg-preview.png"
-          alt="Logo"
-          class="w-24 h-24 mb-6 object-contain animate-float"
-        />
-        <h1 class="text-4xl md:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-600 to-purple-600 italic font-cormorant tracking-wider animate-text-reveal">
-          windy.luxury
-        </h1>
-        <p class="mt-3 text-lg text-gray-500 font-montserrat font-medium animate-fade-in-delay">
-          Bijoux de Luxe
-        </p>
-        <div class="mt-8 flex gap-2 justify-center animate-dots">
-          <span class="w-2 h-2 rounded-full bg-pink-500 animate-pulse"></span>
-          <span class="w-2 h-2 rounded-full bg-pink-500 animate-pulse" style="animation-delay: 0.2s"></span>
-          <span class="w-2 h-2 rounded-full bg-pink-500 animate-pulse" style="animation-delay: 0.4s"></span>
-        </div>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+      <img
+        src="images/luxurylogo-removebg-preview.png"
+        alt="Logo"
+        class="loading-logo"
+      />
+      <h1 class="loading-welcome">Bienvenue chez Windy Luxury</h1>
+      <p class="loading-subtitle">
+        Nous préparons quelque chose de spécial pour vous…
+      </p>
+      <p class="loading-tip">Cliquez sur le bouton ci-dessous pour entrer</p>
+      <div class="dots-loading">
+        <span></span>
+        <span></span>
+        <span></span>
       </div>
+      <button
+        id="enterButton"
+        class="enter-button"
+        onclick="hideLoadingScreen()"
+      >
+        Découvrir la Collection <i class="fas fa-arrow-right"></i>
+      </button>
     </div>
 
     <!-- Navigation with Cart Button -->
@@ -1930,7 +1862,7 @@
 
               <div class="flex items-center space-x-3">
                 <div
-                  class="w-10 h-10 gradient-pink rounded-lg flex items-center justify-center"
+                  class="w-10 h-10 gradient-pink rounded-lg flex items-center justify-content: center"
                 >
                   <i class="fab fa-instagram text-white"></i>
                 </div>
