@@ -193,23 +193,31 @@ async function getFromIndexedDB(storeName, key) {
 document.addEventListener("DOMContentLoaded", async function () {
   console.log("Page loaded, initializing...");
 
-  // Initialize IndexedDB
   try {
-    await initIndexedDB();
+    // Initialize IndexedDB (non-blocking for overlay)
+    try {
+      await initIndexedDB();
+    } catch (error) {
+      console.error("Failed to initialize IndexedDB:", error);
+    }
+
+    setupEventListeners();
+    setupScrollToTop();
+    loadCartFromStorage();
+
+    // Charger produits via API
+    await loadProductsFromApi();
+
+    // Load delivery wilayas
+    await loadDeliveryWilayas();
+    updateCartDisplay();
   } catch (error) {
-    console.error("Failed to initialize IndexedDB:", error);
+    console.error("Initialization error:", error);
+  } finally {
+    // Always hide overlay
+    const overlay = document.getElementById("appLoadingOverlay");
+    if (overlay) overlay.style.display = "none";
   }
-
-  setupEventListeners();
-  setupScrollToTop();
-  loadCartFromStorage();
-
-  // Charger produits via API
-  loadProductsFromApi();
-
-  // Load delivery wilayas
-  loadDeliveryWilayas();
-  updateCartDisplay();
 
   // Safety: always hide overlay within 8s
   setTimeout(() => {
