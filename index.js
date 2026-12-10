@@ -46,6 +46,27 @@ window.addEventListener("unhandledrejection", (e) => {
   console.error("Unhandled promise rejection:", e.reason?.message || e.reason);
 });
 
+let introHidden = false;
+let introStartTime = Date.now();
+
+function hideIntroOverlay() {
+  if (introHidden) return;
+  // Minimum 2s display so animation is visible
+  const elapsed = Date.now() - introStartTime;
+  if (elapsed < 2000) {
+    setTimeout(hideIntroOverlay, 2000 - elapsed);
+    return;
+  }
+  introHidden = true;
+  const overlay = document.getElementById("introOverlay");
+  if (overlay) {
+    overlay.style.opacity = "0";
+    setTimeout(() => {
+      overlay.style.display = "none";
+    }, 700);
+  }
+}
+
 let shoppingCart = [];
 let selectedDeliveryOption = "home";
 let deliveryWilayas = [];
@@ -233,6 +254,9 @@ document.addEventListener("DOMContentLoaded", async function () {
   } catch (error) {
     console.error("Initialization error:", error);
   }
+
+  // Max timeout: always hide intro within 8s
+  setTimeout(() => hideIntroOverlay(), 8000);
 });
 
 // Helper function to transform Cloudinary URLs with optimizations
@@ -360,6 +384,7 @@ async function loadProductsFromApi() {
     }
   } finally {
     showLoading(false);
+    hideIntroOverlay();
   }
 }
 
