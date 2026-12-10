@@ -210,6 +210,12 @@ document.addEventListener("DOMContentLoaded", async function () {
   // Load delivery wilayas
   loadDeliveryWilayas();
   updateCartDisplay();
+
+  // Safety: always hide overlay within 8s
+  setTimeout(() => {
+    const overlay = document.getElementById("appLoadingOverlay");
+    if (overlay) overlay.style.display = "none";
+  }, 8000);
 });
 
 // Helper function to transform Cloudinary URLs with optimizations
@@ -337,6 +343,8 @@ async function loadProductsFromApi() {
     }
   } finally {
     showLoading(false);
+    const overlay = document.getElementById("appLoadingOverlay");
+    if (overlay) overlay.style.display = "none";
   }
 }
 
