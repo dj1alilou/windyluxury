@@ -88,6 +88,11 @@ async function initIndexedDB() {
       reject(event.target.error);
     };
 
+    request.onblocked = () => {
+      console.warn("IndexedDB blocked, retrying...");
+      reject(new Error("IndexedDB blocked"));
+    };
+
     request.onsuccess = (event) => {
       db = event.target.result;
       console.log("IndexedDB initialized successfully");
@@ -193,37 +198,21 @@ async function getFromIndexedDB(storeName, key) {
 document.addEventListener("DOMContentLoaded", async function () {
   console.log("Page loaded, initializing...");
 
-  try {
-    // Initialize IndexedDB (non-blocking for overlay)
-    try {
-      await initIndexedDB();
-    } catch (error) {
-      console.error("Failed to initialize IndexedDB:", error);
-    }
+  // Initialize IndexedDB (non-blocking)
+  initIndexedDB().catch((error) => {
+    console.error("Failed to initialize IndexedDB:", error);
+  });
 
-    setupEventListeners();
-    setupScrollToTop();
-    loadCartFromStorage();
+  setupEventListeners();
+  setupScrollToTop();
+  loadCartFromStorage();
 
-    // Charger produits via API
-    await loadProductsFromApi();
+  // Charger produits via API (non-blocking)
+  loadProductsFromApi();
 
-    // Load delivery wilayas
-    await loadDeliveryWilayas();
-    updateCartDisplay();
-  } catch (error) {
-    console.error("Initialization error:", error);
-  } finally {
-    // Always hide overlay
-    const overlay = document.getElementById("appLoadingOverlay");
-    if (overlay) overlay.style.display = "none";
-  }
-
-  // Safety: always hide overlay within 8s
-  setTimeout(() => {
-    const overlay = document.getElementById("appLoadingOverlay");
-    if (overlay) overlay.style.display = "none";
-  }, 8000);
+  // Load delivery wilayas (non-blocking)
+  loadDeliveryWilayas();
+  updateCartDisplay();
 });
 
 // Helper function to transform Cloudinary URLs with optimizations
@@ -351,8 +340,6 @@ async function loadProductsFromApi() {
     }
   } finally {
     showLoading(false);
-    const overlay = document.getElementById("appLoadingOverlay");
-    if (overlay) overlay.style.display = "none";
   }
 }
 
